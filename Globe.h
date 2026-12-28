@@ -68,3 +68,12 @@ inline MeshObject<Vertex> BuildSpherifiedCubesphere(uint32_t gridSize) {
 
     return mesh;
 }
+
+glm::vec3 latLonToWorld(float lat, float lon) {
+    float clat = cos(lat);
+    return glm::vec3(
+        clat * cos(lon),
+        sin(lat),
+        clat * sin(lon)
+    );
+}

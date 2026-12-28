@@ -13,8 +13,12 @@ uniform sampler2D uAlbedoMap2;
 uniform sampler2D uHeightMap1;
 uniform sampler2D uHeightMap2;
 uniform vec3 uSunDir;
-uniform int uIsGlobe;
 uniform int Lighting;
+
+const int DEFAULT_RENDER_STATE = 0;
+const int GLOBE_RENDER_STATE = 1;
+const int PLANE_RENDER_STATE = 2;
+uniform int RENDER_STATE = DEFAULT_RENDER_STATE;
 
 const float PI = 3.14159265359;
 
@@ -64,7 +68,7 @@ void main()
 	vec3 normal;
     vec3 height; 
 
-	if (uIsGlobe == 1) {
+	if (RENDER_STATE == GLOBE_RENDER_STATE) {
 		vec3 dir = normalize(vSphereDir);
 		vec2 uv, dPdx, dPdy;
 		computeSeamlessGrad(dir, uv, dPdx, dPdy);
@@ -78,6 +82,10 @@ void main()
 			: textureGrad(uAlbedoMap2, segmentUV, dPdx, dPdy).rgb;
 		normal = dir;
 	}
+    else if (RENDER_STATE == PLANE_RENDER_STATE) {
+        albedo = texture(uAlbedoMap1, textureCoords).rgb;
+		normal = normalize(worldNormal);
+    }
 	else {
 		albedo = texture(uAlbedoMap1, textureCoords).rgb;
 		normal = normalize(worldNormal);

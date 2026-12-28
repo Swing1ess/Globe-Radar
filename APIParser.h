@@ -116,6 +116,8 @@ bool InitAPIParser() {
     return true;
 }
 
+std::vector<AircraftSample> aircraftStates;
+
 bool ParseAPIResponse() {
     const auto body = HttpGet();
     if (!body) {
@@ -125,9 +127,9 @@ bool ParseAPIResponse() {
 
 	std::cout << "Received response body size: " << body->size() << '\n';
 
-    const auto aircraft = ParseStatesJson(*body);
-    std::cout << "Parsed aircraft count: " << aircraft.size() << '\n';
-    PrintAircraftSample(aircraft[0]);
+    aircraftStates = ParseStatesJson(*body);
+    std::cout << "Parsed aircraft count: " << aircraftStates.size() << '\n';
+    PrintAircraftSample(aircraftStates[0]);
 
     curl_global_cleanup();
     return true;

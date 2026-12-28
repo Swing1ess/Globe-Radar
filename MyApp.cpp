@@ -100,11 +100,7 @@ bool CMyApp::InitTextures()
 	//LoadTexture(ImageTextures, TextureLoadType::StandardImage_Parallel);
 	LoadTexture(KTXtextures, TextureLoadType::Ktx2_Parallel);
 
-	ImageRGBA planeImage = ImageFromFile("Assets/airplane_tex.png");
-
-	glCreateTextures(GL_TEXTURE_2D, 1, &m_planeTexture);
-	glTextureStorage2D(m_planeTexture, NumberOfMIPLevels(planeImage), GL_RGBA8, planeImage.width, planeImage.height);
-	glTextureSubImage2D(m_planeTexture, 0, 0, 0, planeImage.width, planeImage.height, GL_RGBA, GL_UNSIGNED_BYTE, planeImage.data());
+	LoadImageTexture({"Assets/airplane_tex.png", &m_planeTexture});
 
 	return true;
 }
@@ -113,7 +109,7 @@ using KtxTexturePtr = std::unique_ptr<ktxTexture2, decltype(&ktxTexture2_Destroy
 
 void CMyApp::CleanTextures()
 {
-	GLuint textureIDs[] = { m_t1, m_t2, m_h1, m_h2 };
+	GLuint textureIDs[] = { m_t1, m_t2, m_h1, m_h2, m_planeTexture };
 	glDeleteTextures(static_cast<GLsizei>(std::size(textureIDs)), textureIDs);
 	m_t1 = m_t2 = m_h1 = m_h2 = 0;
 
@@ -195,11 +191,14 @@ void CMyApp::SetCommonUniforms()
 	glUniform1i(ul("Lighting"), m_lighting);
 }
 
-void CMyApp::DrawObject(OGLObject& obj, const glm::mat4& world, bool globe) {
-	if (globe) {
-		glUniform1i(ul("uIsGlobe"), 1);
+void CMyApp::DrawObject(OGLObject& obj, const glm::mat4& world, int renderState) {
+	glUniform1i(ul("RENDER_STATE"), renderState);
+	if (renderState == GLOBE_RENDER_STATE) {
 		glUniform1f(ul("uBaseRadius"), m_BaseRadius);
 		glUniform1f(ul("uHeightScale"), m_HeightScale);
+	}
+	else if (renderState == PLANE_RENDER_STATE) {
+		glUniform1f(ul("PlaneAltScale"), m_PlaneAltScale);
 	}
 	else {
 		glUniform1i(ul("uIsGlobe"), 0);
@@ -242,13 +241,19 @@ void CMyApp::Render()
 	DrawObject(m_globeGPU, m_objectWorldTransform *
 		(m_rotate ? glm::rotate(float(glm::radians(23.5)), glm::vec3(1, 0, 0)) *
 		glm::rotate(float(glm::radians(m_deltaTime)), glm::vec3(0, 1, 0)) : glm::mat4(1.0))
-		, true);
+		, GLOBE_RENDER_STATE);
 	glDisable(GL_FRAMEBUFFER_SRGB);
 
 	glBindTextureUnit(0, m_planeTexture);
 	glBindSampler(0, m_GlobeSamplerID);
 	glUniform1i(ul("uAlbedoMap1"), 0);
-	DrawObject(m_planeGPU, glm::translate(glm::vec3(0.0f, 5.0f, 0.0f)) * glm::scale(glm::vec3(0.1f)), false);
+	for (int i = 0; i < std::min(int(aircraftStates.size()),1); i++) {
+		AircraftSample plane = aircraftStates[i];
+		glUniform1f(ul("PlaneAlt"), plane.baroAlt);
+		glUniform1f(ul("PlaneTrack"), plane.track);
+		DrawObject(m_planeGPU, glm::translate(latLonToWorld(plane.lat, plane.lon)), PLANE_RENDER_STATE);
+
+	}
 
 
 
@@ -276,6 +281,8 @@ void CMyApp::RenderGUI()
 	}
 	ImGui::SliderFloat3("Sun Direction", glm::value_ptr(m_SunDir), -1.0f, 1.0f);
 	ImGui::SliderFloat("Height Scale", &m_HeightScale, 0.0f, 5.0f);
+	ImGui::SliderFloat("Globe Radius", &m_BaseRadius, 1.0f, 20.0f);
+	ImGui::SliderFloat("Plane Altitude Scale", &m_PlaneAltScale, 0.0f, 1.0f);
 	ImGui::Checkbox("Lighting", &m_lighting);
 	ImGui::Checkbox("Rotate", &m_rotate);
 	if (ImGui::Button("API Request")) {

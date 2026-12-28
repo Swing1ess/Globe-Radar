@@ -56,6 +56,7 @@ protected:
 	float m_ElapsedTimeInSec = 0.0f;
 	float m_deltaTime = 0.0f;
 
+	float m_PlaneAltScale = 0.001f;
 	float m_BaseRadius = 10.0f;
 	float m_HeightScale = 1.0f;
 	int m_gridSize = 150;
@@ -75,7 +76,7 @@ protected:
 
 	Ray CalculatePixelRay(glm::vec2 pickerPos) const;
 
-	void DrawObject(OGLObject& obj, const glm::mat4& world, bool globe = false);
+	void DrawObject(OGLObject& obj, const glm::mat4& world, int renderState = DEFAULT_RENDER_STATE);
 
 	Camera m_camera;
 	CameraManipulator m_cameraManipulator;
@@ -104,9 +105,9 @@ protected:
 	bool InitTextures();
 	void CleanTextures();
 
-	GLuint DEFAULT_RENDER_STATE = 0;
-	GLuint RENDER_STATE = DEFAULT_RENDER_STATE;
-	GLuint GLOBE_RENDER_STATE = 1;
-	GLuint PLANE_RENDER_STATE = 2;
+	static const int DEFAULT_RENDER_STATE = 0;
+	static const int RENDER_STATE = DEFAULT_RENDER_STATE;
+	static const int GLOBE_RENDER_STATE = 1;
+	static const int PLANE_RENDER_STATE = 2;
 
 };
