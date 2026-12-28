@@ -108,6 +108,7 @@
     <Image Include="Assets\ticket.png" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="APIParser.h" />
     <ClInclude Include="Globe.h" />
     <ClInclude Include="includes\Camera.h" />
     <ClInclude Include="includes\CameraManipulator.h" />
@@ -115,6 +116,7 @@
     <ClInclude Include="includes\ObjParser.h" />
     <ClInclude Include="includes\SDL_GLDebugMessageCallback.h" />
     <ClInclude Include="MyApp.h" />
+    <ClInclude Include="Secrets.h" />
     <ClInclude Include="TextureLoader.h" />
   </ItemGroup>
   <ItemGroup>

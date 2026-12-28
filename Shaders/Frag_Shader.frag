@@ -62,6 +62,7 @@ void main()
 {
 	vec3 albedo;
 	vec3 normal;
+    vec3 height; 
 
 	if (uIsGlobe == 1) {
 		vec3 dir = normalize(vSphereDir);
@@ -76,8 +77,6 @@ void main()
 			? textureGrad(uAlbedoMap1, segmentUV, dPdx, dPdy).rgb
 			: textureGrad(uAlbedoMap2, segmentUV, dPdx, dPdy).rgb;
 		normal = dir;
-//		albedo = texture(uAlbedoMap, dirToEquirectUV(vSphereDir)).rgb;
-//		normal = normalize(worldNormal);
 	}
 	else {
 		albedo = texture(uAlbedoMap1, textureCoords).rgb;

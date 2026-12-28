@@ -13,6 +13,7 @@
 #include <vector>
 #include <string>
 #include "TextureLoader.h"
+#include "APIParser.h"
 
 CMyApp::CMyApp() : m_cameraManipulator(m_camera)
 {
@@ -59,11 +60,15 @@ void CMyApp::InitGeometry()
 	};
 
 	m_globeGPU = CreateGLObjectFromMesh(BuildSpherifiedCubesphere(m_gridSize), vertexAttribList);
+
+	MeshObject<Vertex> mesh = ObjParser::parse("Assets/airplane.obj");
+	m_planeGPU = CreateGLObjectFromMesh(mesh, vertexAttribList);
 }
 
 void CMyApp::CleanGeometry()
 {
 	CleanOGLObject(m_globeGPU);
+	CleanOGLObject(m_planeGPU);
 }
 
 bool CMyApp::InitTextures()
@@ -94,6 +99,13 @@ bool CMyApp::InitTextures()
 
 	//LoadTexture(ImageTextures, TextureLoadType::StandardImage_Parallel);
 	LoadTexture(KTXtextures, TextureLoadType::Ktx2_Parallel);
+
+	ImageRGBA planeImage = ImageFromFile("Assets/airplane_tex.png");
+
+	glCreateTextures(GL_TEXTURE_2D, 1, &m_planeTexture);
+	glTextureStorage2D(m_planeTexture, NumberOfMIPLevels(planeImage), GL_RGBA8, planeImage.width, planeImage.height);
+	glTextureSubImage2D(m_planeTexture, 0, 0, 0, planeImage.width, planeImage.height, GL_RGBA, GL_UNSIGNED_BYTE, planeImage.data());
+
 	return true;
 }
 
@@ -233,6 +245,13 @@ void CMyApp::Render()
 		, true);
 	glDisable(GL_FRAMEBUFFER_SRGB);
 
+	glBindTextureUnit(0, m_planeTexture);
+	glBindSampler(0, m_GlobeSamplerID);
+	glUniform1i(ul("uAlbedoMap1"), 0);
+	DrawObject(m_planeGPU, glm::translate(glm::vec3(0.0f, 5.0f, 0.0f)) * glm::scale(glm::vec3(0.1f)), false);
+
+
+
 	glBindTextureUnit(albedo1TextureUnit, 0);
 	glBindTextureUnit(albedo2TextureUnit, 0);
 	glBindTextureUnit(height1TextureUnit, 0);
@@ -259,6 +278,9 @@ void CMyApp::RenderGUI()
 	ImGui::SliderFloat("Height Scale", &m_HeightScale, 0.0f, 5.0f);
 	ImGui::Checkbox("Lighting", &m_lighting);
 	ImGui::Checkbox("Rotate", &m_rotate);
+	if (ImGui::Button("API Request")) {
+		ParseAPIResponse();
+	}
 	ImGui::End();
 	//ImGui::ShowDemoWindow();
 }

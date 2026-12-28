@@ -14,10 +14,9 @@
 #include <iostream>
 #include <sstream>
 #include <filesystem>
-
+#include <iostream>
 #include "MyApp.h"
-
-
+#include <curl/curl.h>
 
 #ifdef _WIN32
 // https://developer.download.nvidia.com/devzone/devcenter/gamegraphics/files/OptimusRenderingPolicies.pdf
@@ -29,7 +28,10 @@ extern "C" __declspec( dllexport ) unsigned long AmdPowerXpressRequestHighPerfor
 
 int main( int argc, char* args[] )
 {
-
+	if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
+		std::cerr << "Error during the initialization of curl." << std::endl;
+	}
+	std::cout << "Curl initialized successfully." << std::endl;
 	SDL_SetLogPriority(SDL_LOG_CATEGORY_ERROR, SDL_LOG_PRIORITY_ERROR);
 
 	if ( !SDL_Init( SDL_INIT_VIDEO ) )

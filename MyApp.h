@@ -58,7 +58,7 @@ protected:
 
 	float m_BaseRadius = 10.0f;
 	float m_HeightScale = 1.0f;
-	int m_gridSize = 50;
+	int m_gridSize = 150;
 	glm::vec3 m_SunDir = glm::normalize(glm::vec3(1.0f, 1.0f, 1.0f));
 
 	glm::mat4 m_objectWorldTransform;
@@ -88,6 +88,7 @@ protected:
 	void SetCommonUniforms();
 
 	OGLObject m_globeGPU = {};
+	OGLObject m_planeGPU = {};
 
 	void InitGeometry();
 	void CleanGeometry();
@@ -98,7 +99,14 @@ protected:
 	GLuint m_t2 = 0;
 	GLuint m_h1 = 0;
 	GLuint m_h2 = 0;
+	GLuint m_planeTexture = 10;
 
 	bool InitTextures();
 	void CleanTextures();
+
+	GLuint DEFAULT_RENDER_STATE = 0;
+	GLuint RENDER_STATE = DEFAULT_RENDER_STATE;
+	GLuint GLOBE_RENDER_STATE = 1;
+	GLuint PLANE_RENDER_STATE = 2;
+
 };
