@@ -1,4 +1,5 @@
 #pragma once
+
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
 
@@ -7,6 +8,7 @@
 #include <string>
 #include <vector>
 #include "Secrets.h"
+#include <fstream>
 
 struct AircraftSample {
     std::string icao24; //0
@@ -21,14 +23,14 @@ struct AircraftSample {
 	float geoAlt = 0.0; //13 Geometric altitude in meters. Can be null.
 };
 
-size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp) {
+inline size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp) {
     const size_t totalSize = size * nmemb;
     auto* buffer = static_cast<std::string*>(userp);
     buffer->append(static_cast<const char*>(contents), totalSize);
     return totalSize;
 }
 
-std::optional<std::string> HttpGet() {
+inline std::optional<std::string> HttpGet() {
     CURL* curl = curl_easy_init();
     if (!curl) {
         return std::nullopt;
@@ -57,7 +59,7 @@ std::optional<std::string> HttpGet() {
     return response;
 }
 
-std::vector<AircraftSample> ParseStatesJson(const std::string& payload) {
+inline std::vector<AircraftSample> ParseStatesJson(const std::string& payload) {
     std::vector<AircraftSample> aircraft;
 
     const auto json = nlohmann::json::parse(payload, nullptr, false);
@@ -95,7 +97,7 @@ std::vector<AircraftSample> ParseStatesJson(const std::string& payload) {
     return aircraft;
 }
 
-void PrintAircraftSample(const AircraftSample& item) {
+inline void PrintAircraftSample(const AircraftSample& item) {
 	std::cout << "ICAO24: " << item.icao24
 		<< ", Callsign: " << item.callsign
 		<< ", Lon: " << item.lon
@@ -109,27 +111,28 @@ void PrintAircraftSample(const AircraftSample& item) {
 		<< '\n';
 }
 
-bool InitAPIParser() {
+inline bool InitAPIParser() {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return false;
     }
     return true;
 }
 
-std::vector<AircraftSample> aircraftStates;
+inline std::vector<AircraftSample> aircraftStates;
 
-bool ParseAPIResponse() {
+inline bool ParseAPIResponse() {
     const auto body = HttpGet();
     if (!body) {
         curl_global_cleanup();
         return false;
     }
-
+    std::ofstream DataFile("data.json");
+    DataFile << *body;
+    DataFile.close();
 	std::cout << "Received response body size: " << body->size() << '\n';
-
     aircraftStates = ParseStatesJson(*body);
     std::cout << "Parsed aircraft count: " << aircraftStates.size() << '\n';
-    PrintAircraftSample(aircraftStates[0]);
+    //PrintAircraftSample(aircraftStates[0]);
 
     curl_global_cleanup();
     return true;

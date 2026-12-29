@@ -56,9 +56,10 @@ protected:
 	float m_ElapsedTimeInSec = 0.0f;
 	float m_deltaTime = 0.0f;
 
-	float m_PlaneAltScale = 0.001f;
+	float m_PlaneAltScale = 1.0f;
 	float m_BaseRadius = 10.0f;
 	float m_HeightScale = 1.0f;
+	float m_PlaneScale = 0.1f;
 	int m_gridSize = 150;
 	glm::vec3 m_SunDir = glm::normalize(glm::vec3(1.0f, 1.0f, 1.0f));
 
@@ -76,17 +77,18 @@ protected:
 
 	Ray CalculatePixelRay(glm::vec2 pickerPos) const;
 
-	void DrawObject(OGLObject& obj, const glm::mat4& world, int renderState = DEFAULT_RENDER_STATE);
+	void DrawObject(OGLObject& obj, const glm::mat4& world);
 
 	Camera m_camera;
 	CameraManipulator m_cameraManipulator;
 
-	GLuint m_programID = 0;
+	GLuint m_globeProgramID = 0;
+	GLuint m_aircraftProgramID = 0;
 
 	void InitShaders();
 	void CleanShaders();
 
-	void SetCommonUniforms();
+	void SetSceneUniforms();
 
 	OGLObject m_globeGPU = {};
 	OGLObject m_planeGPU = {};
@@ -104,10 +106,6 @@ protected:
 
 	bool InitTextures();
 	void CleanTextures();
-
-	static const int DEFAULT_RENDER_STATE = 0;
-	static const int RENDER_STATE = DEFAULT_RENDER_STATE;
-	static const int GLOBE_RENDER_STATE = 1;
-	static const int PLANE_RENDER_STATE = 2;
-
+	void RenderGlobe();
+	void RenderAircrafts();
 };

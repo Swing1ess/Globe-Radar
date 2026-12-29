@@ -24,10 +24,34 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Shaders\Frag_Shader.frag">
+    <None Include="Assets\height1.ktx2">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\height2.ktx2">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\imageSplit.py">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\airplane_tex.ppm">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\diffuse1.ktx2">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\diffuse2.ktx2">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Shaders\Globe_Vert_Shader.vert">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Shaders\Vert_Shader.vert">
+    <None Include="Shaders\Aircraft_Frag_Shader.frag">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Aircraft_Vert_Shader.vert">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Shaders\Globe_Frag_Shader.frag">
       <Filter>Shaders</Filter>
     </None>
   </ItemGroup>
@@ -53,35 +77,6 @@
     <ClCompile Include="MyApp.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <Image Include="Assets\chair.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\floor.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\human.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\movie.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\popcorn-machine.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\popcorn.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\projector.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\ticket-machine.png">
-      <Filter>Assets</Filter>
-    </Image>
-    <Image Include="Assets\ticket.png">
-      <Filter>Assets</Filter>
-    </Image>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="includes\Camera.h">
@@ -116,23 +111,26 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Assets\chair.obj">
+    <Image Include="Assets\h1.png">
       <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\human.obj">
+    </Image>
+    <Image Include="Assets\h2.png">
       <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\popcorn-machine.obj">
+    </Image>
+    <Image Include="Assets\heightmap_21600x10800.png">
       <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\popcorn.obj">
+    </Image>
+    <Image Include="Assets\w1.jpg">
       <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\projector.obj">
+    </Image>
+    <Image Include="Assets\w2.jpg">
       <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\ticket-machine.obj">
+    </Image>
+    <Image Include="Assets\worldmap_21600x10800.jpg">
       <Filter>Assets</Filter>
-    </Text>
+    </Image>
+    <Image Include="Assets\airplane_tex.png">
+      <Filter>Assets</Filter>
+    </Image>
   </ItemGroup>
 </Project>

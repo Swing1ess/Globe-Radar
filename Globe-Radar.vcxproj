@@ -84,8 +84,16 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
   <ItemGroup>
-    <None Include="Shaders\Frag_Shader.frag" />
-    <None Include="Shaders\Vert_Shader.vert" />
+    <None Include="Assets\airplane_tex.ppm" />
+    <None Include="Assets\diffuse1.ktx2" />
+    <None Include="Assets\diffuse2.ktx2" />
+    <None Include="Assets\height1.ktx2" />
+    <None Include="Assets\height2.ktx2" />
+    <None Include="Assets\imageSplit.py" />
+    <None Include="Shaders\Aircraft_Frag_Shader.frag" />
+    <None Include="Shaders\Aircraft_Vert_Shader.vert" />
+    <None Include="Shaders\Globe_Frag_Shader.frag" />
+    <None Include="Shaders\Globe_Vert_Shader.vert" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="includes\Camera.cpp" />
@@ -95,17 +103,6 @@
     <ClCompile Include="includes\SDL_GLDebugMessageCallback.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MyApp.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <Image Include="Assets\chair.png" />
-    <Image Include="Assets\floor.png" />
-    <Image Include="Assets\human.png" />
-    <Image Include="Assets\movie.png" />
-    <Image Include="Assets\popcorn-machine.png" />
-    <Image Include="Assets\popcorn.png" />
-    <Image Include="Assets\projector.png" />
-    <Image Include="Assets\ticket-machine.png" />
-    <Image Include="Assets\ticket.png" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="APIParser.h" />
@@ -120,11 +117,12 @@
     <ClInclude Include="TextureLoader.h" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Assets\chair.obj" />
-    <Text Include="Assets\human.obj" />
-    <Text Include="Assets\popcorn-machine.obj" />
-    <Text Include="Assets\popcorn.obj" />
-    <Text Include="Assets\projector.obj" />
-    <Text Include="Assets\ticket-machine.obj" />
+    <Image Include="Assets\airplane_tex.png" />
+    <Image Include="Assets\h1.png" />
+    <Image Include="Assets\h2.png" />
+    <Image Include="Assets\heightmap_21600x10800.png" />
+    <Image Include="Assets\w1.jpg" />
+    <Image Include="Assets\w2.jpg" />
+    <Image Include="Assets\worldmap_21600x10800.jpg" />
   </ItemGroup>
 </Project>
