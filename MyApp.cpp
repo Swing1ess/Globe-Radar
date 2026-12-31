@@ -269,14 +269,23 @@ void CMyApp::RenderAircrafts() {
 
 	glBindTextureUnit(0, m_planeTexture);
 	glBindSampler(0, m_GlobeSamplerID);
-	for (int i = 0; i < std::min(int(aircraftStates.size()), 10000); i++) {
+
+	for (int i = 0; i < std::min(int(aircraftStates.size()), 10000); i++) { 
 		const AircraftSample& plane = aircraftStates[i];
-		glUniform1f(ul("lat"), plane.lat);
-		glUniform1f(ul("lon"), 180.0f - plane.lon);
-		glUniform1f(ul("alt"), plane.baroAlt);
-		glUniform1f(ul("track"), plane.track);
-		DrawObject(m_planeGPU,m_objectWorldTransform * m_globeTransform);
+		aircraftData[i] = { plane.lat, 180.0f - plane.lon, plane.baroAlt, plane.velocity, plane.track };
 	}
+
+	glGenBuffers(1, &m_ssboAircraft);
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_ssboAircraft);
+	glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(AircraftData) * aircraftData.size(), aircraftData.data(), GL_DYNAMIC_DRAW);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_ssboAircraft);
+
+	glm::mat4 world = m_objectWorldTransform * m_globeTransform;
+	glUniformMatrix4fv(ul("uWorld"), 1, GL_FALSE, glm::value_ptr(world));
+	glUniformMatrix4fv(ul("uWorldInvTransp"), 1, GL_FALSE, glm::value_ptr(glm::transpose(glm::inverse(world))));
+	glBindVertexArray(m_planeGPU.vaoID);
+	glDrawElementsInstanced(GL_TRIANGLES, m_planeGPU.count, GL_UNSIGNED_INT, nullptr, static_cast<GLsizei>(aircraftData.size()));
+	glDeleteBuffers(1, &m_ssboAircraft);
 
 	glBindTextureUnit(0, 0);
 	glBindSampler(0, 0);

@@ -23,6 +23,17 @@ struct AircraftSample {
 	float geoAlt = 0.0; //13 Geometric altitude in meters. Can be null.
 };
 
+struct AircraftData {
+	float lat;
+	float lon;
+	float baroAlt;
+	float velocity;
+	float track;
+};
+
+inline std::vector<AircraftSample> aircraftStates;
+inline std::vector<AircraftData> aircraftData;
+
 inline size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp) {
     const size_t totalSize = size * nmemb;
     auto* buffer = static_cast<std::string*>(userp);
@@ -93,6 +104,7 @@ inline std::vector<AircraftSample> ParseStatesJson(const std::string& payload) {
 
         aircraft.push_back(std::move(item));
     }
+    aircraftData.resize(int(aircraft.size()));
 
     return aircraft;
 }
@@ -118,7 +130,7 @@ inline bool InitAPIParser() {
     return true;
 }
 
-inline std::vector<AircraftSample> aircraftStates;
+
 
 inline bool ParseAPIResponse(const std::string& url = OpenSkyUrlGlobe) {
     const auto body = HttpGet(url);

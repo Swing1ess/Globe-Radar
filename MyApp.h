@@ -102,6 +102,8 @@ protected:
 	GLuint m_h1 = 0;
 	GLuint m_h2 = 0;
 	GLuint m_planeTexture = 10;
+	GLuint m_ssboAircraft = 0;
+
 
 	bool InitTextures();
 	void CleanTextures();
