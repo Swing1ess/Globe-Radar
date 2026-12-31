@@ -30,14 +30,14 @@ inline size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* use
     return totalSize;
 }
 
-inline std::optional<std::string> HttpGet() {
+inline std::optional<std::string> HttpGet(const std::string& url) {
     CURL* curl = curl_easy_init();
     if (!curl) {
         return std::nullopt;
     }
 
     std::string response;
-    curl_easy_setopt(curl, CURLOPT_URL, OpenSkyUrl.c_str());
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 10);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
@@ -120,8 +120,8 @@ inline bool InitAPIParser() {
 
 inline std::vector<AircraftSample> aircraftStates;
 
-inline bool ParseAPIResponse() {
-    const auto body = HttpGet();
+inline bool ParseAPIResponse(const std::string& url = OpenSkyUrlGlobe) {
+    const auto body = HttpGet(url);
     if (!body) {
         curl_global_cleanup();
         return false;

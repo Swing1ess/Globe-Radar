@@ -59,10 +59,10 @@ protected:
 	float m_PlaneAltScale = 1.0f;
 	float m_BaseRadius = 10.0f;
 	float m_HeightScale = 1.0f;
-	float m_PlaneScale = 0.1f;
+	float m_PlaneScale = 0.01f;
 	int m_gridSize = 150;
 	glm::vec3 m_SunDir = glm::normalize(glm::vec3(1.0f, 1.0f, 1.0f));
-
+	glm::vec3 m_globeRot = glm::vec3(0.0f, 0.0f, 0.0f);
 	glm::mat4 m_objectWorldTransform;
 
 	static constexpr glm::vec3 OBJECT_POS = glm::vec3( 0.0f, 0.0f, 0.0f );
@@ -72,6 +72,8 @@ protected:
 	bool m_IsCtrlDown = false;
 	bool m_lighting = false;
 	bool m_rotate = false;
+	bool m_renderAircraft = true;
+	int m_apiUrlSelection = 0;
 
 	glm::uvec2 m_windowSize = glm::uvec2(0, 0);
 

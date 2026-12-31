@@ -12,14 +12,11 @@
 #include <imgui_impl_opengl3.h>
 
 // standard
-#include "APIParser.h"
+//#include "APIParser.h"
 #include <iostream>
 #include <sstream>
 #include <filesystem>
-#include <iostream>
 #include "MyApp.h"
-#include <curl/curl.h>
-#include <fstream>
 
 #ifdef _WIN32
 // https://developer.download.nvidia.com/devzone/devcenter/gamegraphics/files/OptimusRenderingPolicies.pdf
@@ -31,21 +28,6 @@ extern "C" __declspec( dllexport ) unsigned long AmdPowerXpressRequestHighPerfor
 
 int main( int argc, char* args[] )
 {
-	if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
-		std::cerr << "Error during the initialization of curl." << std::endl;
-	}
-	std::ifstream DataFile("data.json");
-	std::string data;
-	if (!DataFile) {
-		std::cerr << "Error opening data.json for reading." << std::endl;
-	}
-	std::string dataLine;
-	while (std::getline(DataFile, dataLine)) {
-		data += dataLine;
-	}
-	aircraftStates = ParseStatesJson(data);
-	DataFile.close();
-	std::cout << "Curl initialized successfully." << std::endl;
 	SDL_SetLogPriority(SDL_LOG_CATEGORY_ERROR, SDL_LOG_PRIORITY_ERROR);
 
 	if ( !SDL_Init( SDL_INIT_VIDEO ) )

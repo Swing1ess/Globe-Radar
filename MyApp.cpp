@@ -17,6 +17,21 @@
 
 CMyApp::CMyApp() : m_cameraManipulator(m_camera)
 {
+	if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
+		std::cerr << "Error during the initialization of curl." << std::endl;
+	}
+	std::ifstream DataFile("data.json");
+	std::string data;
+	if (!DataFile) {
+		std::cerr << "Error opening data.json for reading." << std::endl;
+	}
+	std::string dataLine;
+	while (std::getline(DataFile, dataLine)) {
+		data += dataLine;
+	}
+	aircraftStates = ParseStatesJson(data);
+	DataFile.close();
+	std::cout << "Curl initialized successfully." << std::endl;
 }
 
 CMyApp::~CMyApp()
@@ -231,8 +246,12 @@ void CMyApp::RenderGlobe() {
 	glBindSampler(height2TextureUnit, m_GlobeSamplerID);
 
 	DrawObject(m_globeGPU, m_objectWorldTransform *
-		(m_rotate ? glm::rotate(float(glm::radians(23.5)), glm::vec3(1, 0, 0)) *
-			glm::rotate(float(glm::radians(m_deltaTime)), glm::vec3(0, 1, 0)) : glm::mat4(1.0)));
+		(m_rotate ? 
+			glm::rotate(float(glm::radians(23.5)), glm::vec3(1, 0, 0)) *
+			glm::rotate(float(glm::radians(m_deltaTime)), glm::vec3(0, 1, 0)) : 
+			glm::rotate(float(m_globeRot.x), glm::vec3(1, 0, 0)) *
+			glm::rotate(float(m_globeRot.y), glm::vec3(0, 1, 0)) *
+			glm::rotate(float(m_globeRot.z), glm::vec3(0, 0, 1))));
 	glDisable(GL_FRAMEBUFFER_SRGB);
 	glBindTextureUnit(albedo1TextureUnit, 0);
 	glBindTextureUnit(albedo2TextureUnit, 0);
@@ -249,21 +268,31 @@ void CMyApp::RenderAircrafts() {
 	glUseProgram(m_aircraftProgramID);
 	SetSceneUniforms();
 	glUniform1i(ul("uAircraftTexture"), 0);
+
+	glUniform1f(ul("uBaseRadius"), m_BaseRadius);
+	glUniform1f(ul("uAltScale"), m_PlaneAltScale);
+	glUniform1f(ul("uPlaneScale"), m_PlaneScale);
+
 	glBindTextureUnit(0, m_planeTexture);
 	glBindSampler(0, m_GlobeSamplerID);
 	for (int i = 0; i < std::min(int(aircraftStates.size()), 10000); i++) {
 		const AircraftSample& plane = aircraftStates[i];
-		glm::vec3 pos = latLonToWorld(plane.lat, plane.lon) * m_BaseRadius * m_PlaneAltScale;
-		glm::vec3 up = glm::normalize(pos);
-		glm::vec3 forward = glm::normalize(glm::cross(up, glm::vec3(0.0f, 1.0f, 0.0f)));
-		glm::vec3 right = glm::normalize(glm::cross(forward, up));
-		glm::mat3 rotationMatrix = glm::mat3(right, up, forward);
-		DrawObject(m_planeGPU,
-			m_objectWorldTransform *
-			glm::translate(pos)
-			* glm::mat4(rotationMatrix)
-			* glm::rotate(float(glm::radians(plane.track)), glm::vec3(0, 1, 0))
-			* glm::scale(glm::vec3(m_PlaneScale)));
+		glUniform1f(ul("lat"), plane.lat);
+		glUniform1f(ul("lon"), plane.lon);
+		glUniform1f(ul("alt"), plane.baroAlt);
+		glUniform1f(ul("track"), plane.track);
+		//glm::vec3 pos = latLonToWorld(plane.lat, plane.lon) * m_BaseRadius * m_PlaneAltScale;
+		//glm::vec3 up = glm::normalize(pos);
+		//glm::vec3 forward = glm::normalize(glm::cross(up, glm::vec3(0.0f, 1.0f, 0.0f)));
+		//glm::vec3 right = glm::normalize(glm::cross(forward, up));
+		//glm::mat3 rotationMatrix = glm::mat3(right, up, forward);
+		//DrawObject(m_planeGPU,
+		//	m_objectWorldTransform *
+		//	glm::translate(pos)
+		//	* glm::mat4(rotationMatrix)
+		//	* glm::rotate(float(glm::radians(plane.track)), glm::vec3(0, 1, 0))
+		//	* glm::scale(glm::vec3(m_PlaneScale)));
+		DrawObject(m_planeGPU,m_objectWorldTransform);
 	}
 
 	glBindTextureUnit(0, 0);
@@ -276,7 +305,7 @@ void CMyApp::Render()
 
 	RenderGlobe();
 
-	RenderAircrafts();
+	if (m_renderAircraft) RenderAircrafts();
 
 	glBindVertexArray(0);
 	glUseProgram(0);
@@ -291,14 +320,27 @@ void CMyApp::RenderGUI()
 		InitGeometry();
 	}
 	ImGui::SliderFloat3("Sun Direction", glm::value_ptr(m_SunDir), -1.0f, 1.0f);
+	ImGui::SliderFloat3("Globe Rotation", glm::value_ptr(m_globeRot), -glm::pi<float>(), glm::pi<float>());
 	ImGui::SliderFloat("Height Scale", &m_HeightScale, 0.0f, 5.0f);
 	ImGui::SliderFloat("Globe Radius", &m_BaseRadius, 1.0f, 20.0f);
 	ImGui::SliderFloat("Plane Altitude Scale", &m_PlaneAltScale, 0.5f, 3.0f);
-	ImGui::SliderFloat("Plane Scale", &m_PlaneScale, 0.0001f, 1.0f);
+	ImGui::SliderFloat("Plane Scale", &m_PlaneScale, 0.0001f, 0.2f);
 	ImGui::Checkbox("Lighting", &m_lighting);
 	ImGui::Checkbox("Rotate", &m_rotate);
+	ImGui::Checkbox("Render Aircraft", &m_renderAircraft);
+	ImGui::Text("OpenSky region:");
+	ImGui::RadioButton("Globe", &m_apiUrlSelection, 0);
+	ImGui::SameLine();
+	ImGui::RadioButton("USA", &m_apiUrlSelection, 1);
+	ImGui::SameLine();
+	ImGui::RadioButton("Europe", &m_apiUrlSelection, 2);
 	if (ImGui::Button("API Request")) {
-		ParseAPIResponse();
+		const std::string* urls[] = {
+			&OpenSkyUrlGlobe,
+			&OpenSkyUrlUSA,
+			&OpenSkyUrlEurope
+		};
+		ParseAPIResponse(*urls[m_apiUrlSelection]);
 	}
 	ImGui::End();
 	//ImGui::ShowDemoWindow();
