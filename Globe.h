@@ -5,6 +5,18 @@
 #include <cstdint>
 #include "GLUtils.hpp"
 
+bool m_rotate = false;
+glm::vec3 m_globeRot = glm::vec3(0.0f, 0.0f, 0.0f);
+float m_deltaTime = 0.0f;
+
+
+glm::mat4 m_globeTransform = m_rotate ?
+    glm::rotate(float(glm::radians(23.5)), glm::vec3(1, 0, 0)) *
+    glm::rotate(float(glm::radians(m_deltaTime)), glm::vec3(0, 1, 0)) :
+    glm::rotate(float(m_globeRot.x), glm::vec3(1, 0, 0)) *
+    glm::rotate(float(m_globeRot.y), glm::vec3(0, 1, 0)) *
+    glm::rotate(float(m_globeRot.z), glm::vec3(0, 0, 1));
+
 //Shift to Analytical Grid
 inline glm::vec3 SpherifyCubePoint(const glm::vec3& p) {
     glm::vec3 p2 = p * p;
@@ -70,6 +82,8 @@ inline MeshObject<Vertex> BuildSpherifiedCubesphere(uint32_t gridSize) {
 }
 
 glm::vec3 latLonToWorld(float lat, float lon) {
+	lat = glm::radians(lat);
+	lon = glm::radians(lon);
     float clat = cos(lat);
     return glm::vec3(
         clat * cos(lon),

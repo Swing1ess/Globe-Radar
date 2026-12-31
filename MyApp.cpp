@@ -245,13 +245,7 @@ void CMyApp::RenderGlobe() {
 	glBindSampler(height1TextureUnit, m_GlobeSamplerID);
 	glBindSampler(height2TextureUnit, m_GlobeSamplerID);
 
-	DrawObject(m_globeGPU, m_objectWorldTransform *
-		(m_rotate ? 
-			glm::rotate(float(glm::radians(23.5)), glm::vec3(1, 0, 0)) *
-			glm::rotate(float(glm::radians(m_deltaTime)), glm::vec3(0, 1, 0)) : 
-			glm::rotate(float(m_globeRot.x), glm::vec3(1, 0, 0)) *
-			glm::rotate(float(m_globeRot.y), glm::vec3(0, 1, 0)) *
-			glm::rotate(float(m_globeRot.z), glm::vec3(0, 0, 1))));
+	DrawObject(m_globeGPU, m_objectWorldTransform * m_globeTransform);
 	glDisable(GL_FRAMEBUFFER_SRGB);
 	glBindTextureUnit(albedo1TextureUnit, 0);
 	glBindTextureUnit(albedo2TextureUnit, 0);
@@ -278,21 +272,10 @@ void CMyApp::RenderAircrafts() {
 	for (int i = 0; i < std::min(int(aircraftStates.size()), 10000); i++) {
 		const AircraftSample& plane = aircraftStates[i];
 		glUniform1f(ul("lat"), plane.lat);
-		glUniform1f(ul("lon"), plane.lon);
+		glUniform1f(ul("lon"), 180.0f - plane.lon);
 		glUniform1f(ul("alt"), plane.baroAlt);
 		glUniform1f(ul("track"), plane.track);
-		//glm::vec3 pos = latLonToWorld(plane.lat, plane.lon) * m_BaseRadius * m_PlaneAltScale;
-		//glm::vec3 up = glm::normalize(pos);
-		//glm::vec3 forward = glm::normalize(glm::cross(up, glm::vec3(0.0f, 1.0f, 0.0f)));
-		//glm::vec3 right = glm::normalize(glm::cross(forward, up));
-		//glm::mat3 rotationMatrix = glm::mat3(right, up, forward);
-		//DrawObject(m_planeGPU,
-		//	m_objectWorldTransform *
-		//	glm::translate(pos)
-		//	* glm::mat4(rotationMatrix)
-		//	* glm::rotate(float(glm::radians(plane.track)), glm::vec3(0, 1, 0))
-		//	* glm::scale(glm::vec3(m_PlaneScale)));
-		DrawObject(m_planeGPU,m_objectWorldTransform);
+		DrawObject(m_planeGPU,m_objectWorldTransform * m_globeTransform);
 	}
 
 	glBindTextureUnit(0, 0);
@@ -302,6 +285,13 @@ void CMyApp::RenderAircrafts() {
 void CMyApp::Render()
 {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	m_globeTransform = m_rotate ?
+		glm::rotate(float(glm::radians(23.5)), glm::vec3(1, 0, 0)) *
+		glm::rotate(float(glm::radians(m_deltaTime)), glm::vec3(0, 1, 0)) :
+		glm::rotate(float(m_globeRot.x), glm::vec3(1, 0, 0)) *
+		glm::rotate(float(m_globeRot.y), glm::vec3(0, 1, 0)) *
+		glm::rotate(float(m_globeRot.z), glm::vec3(0, 0, 1));
 
 	RenderGlobe();
 
