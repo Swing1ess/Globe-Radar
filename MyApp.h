@@ -58,7 +58,10 @@ protected:
 	float m_PlaneAltScale = 1.0f;
 	float m_BaseRadius = 10.0f;
 	float m_HeightScale = 1.0f;
-	float m_PlaneScale = 0.01f;
+	float m_PlaneScale = 0.02f;
+	float m_VelocityScale = 500.0f;
+	float m_Saturation = 1.0f;
+	float m_Lightness = 0.5f;
 	int m_gridSize = 150;
 	glm::vec3 m_SunDir = glm::normalize(glm::vec3(1.0f, 1.0f, 1.0f));
 	glm::mat4 m_objectWorldTransform;

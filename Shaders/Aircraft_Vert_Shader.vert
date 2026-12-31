@@ -18,6 +18,7 @@ layout(std430, binding = 0) readonly buffer AircraftBuffer {
 
 out vec3 worldNormal;
 out vec2 textureCoords;
+flat out float aircraftVelocity;
 
 uniform float uBaseRadius;
 uniform float uAltScale;
@@ -61,5 +62,6 @@ void main() {
 	worldNormal = (uWorldInvTransp * vec4(inputObjectSpaceNormal, 0.0)).xyz;
 	//worldNormal = normalize(mat3(transpose(inverse(model))) * inputObjectSpaceNormal);
 	textureCoords = inputTextureCoords;
+	aircraftVelocity = instances[gl_InstanceID].velocity;
 	gl_Position = uViewProj * worldPos;
 }

@@ -82,7 +82,8 @@ inline std::vector<AircraftSample> ParseStatesJson(const std::string& payload) {
 	int timeStamp = json.value("time", 0);
     const auto& states = json["states"];
     aircraft.reserve(states.size());
-
+	float min = std::numeric_limits<float>::max();
+	float max = std::numeric_limits<float>::lowest();
     for (const auto& row : states) {
         if (!row.is_array()) {
             continue;
@@ -101,11 +102,12 @@ inline std::vector<AircraftSample> ParseStatesJson(const std::string& payload) {
         item.track = row[10].is_number() ? row[10].get<float>() : 0.0f;
         item.verticalRate = row[11].is_number() ? row[11].get<float>() : 0.0f;
         item.geoAlt = row[13].is_number() ? row[13].get<float>() : 0.0f;
-
+		if (item.velocity < min) min = item.velocity;
+		if (item.velocity > max) max = item.velocity;
         aircraft.push_back(std::move(item));
     }
     aircraftData.resize(int(aircraft.size()));
-
+	std::cout << "Velocity range: [" << min << ", " << max << "]\n";
     return aircraft;
 }
 

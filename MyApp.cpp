@@ -266,6 +266,9 @@ void CMyApp::RenderAircrafts() {
 	glUniform1f(ul("uBaseRadius"), m_BaseRadius);
 	glUniform1f(ul("uAltScale"), m_PlaneAltScale);
 	glUniform1f(ul("uPlaneScale"), m_PlaneScale);
+	glUniform1f(ul("uVelocityScale"), m_VelocityScale);
+	glUniform1f(ul("uSaturation"), m_Saturation);
+	glUniform1f(ul("uLightness"), m_Lightness);
 
 	glBindTextureUnit(0, m_planeTexture);
 	glBindSampler(0, m_GlobeSamplerID);
@@ -324,6 +327,9 @@ void CMyApp::RenderGUI()
 	ImGui::SliderFloat("Globe Radius", &m_BaseRadius, 1.0f, 20.0f);
 	ImGui::SliderFloat("Plane Altitude Scale", &m_PlaneAltScale, 0.5f, 3.0f);
 	ImGui::SliderFloat("Plane Scale", &m_PlaneScale, 0.0001f, 0.2f);
+	ImGui::SliderFloat("Plane Velocity Scale", &m_VelocityScale, 300.0f, 2500.0f);
+	ImGui::SliderFloat("Plane Saturation", &m_Saturation, 0.0f, 1.0f);
+	ImGui::SliderFloat("Plane Lightness", &m_Lightness, 0.0f, 1.0f);
 	ImGui::Checkbox("Lighting", &m_lighting);
 	ImGui::Checkbox("Rotate", &m_rotate);
 	ImGui::Checkbox("Render Aircraft", &m_renderAircraft);
